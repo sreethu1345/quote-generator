@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>QuoteVerse | Find Your Mood</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>♡ QuoteVerse</h1>
+        <p class="subtitle">Words that understand your feelings.</p>
+    </header>
+
+    <main>
+
+        <section class="mood-section">
+
+            <h2>How are you feeling today?</h2>
+            <p class="mood-description">
+                Choose your mood and discover words that speak to your heart.
+            </p>
+
+            <form action="{{ url_for('new_quote') }}" method="POST">
+
+                <div class="mood-grid">
+
+                    {% for mood, details in moods.items() %}
+
+                    <label class="mood-option">
+
+                        <input
+                            type="radio"
+                            name="mood"
+                            value="{{ mood }}"
+                            required
+                            {% if selected_mood == mood %}checked{% endif %}
+                        >
+
+                        <div class="mood-card">
+                            <span class="mood-emoji">
+                                {{ details.emoji }}
+                            </span>
+
+                            <span class="mood-name">
+                                {{ mood }}
+                            </span>
+                        </div>
+
+                    </label>
+
+                    {% endfor %}
+
+                </div>
+
+                <button type="submit" class="generate-btn">
+                    ✨ Find My Quote
+                </button>
+
+            </form>
+
+        </section>
+
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+
+        <section class="quote-card">
+
+            {% if new_quote %}
+
+                <p class="result-mood">
+                    {{ new_quote.emoji }} {{ new_quote.mood }} mood
+                </p>
+
+                <div class="quote-icon">❝</div>
+
+                <p class="quote-text">
+                    {{ new_quote.text }}
+                </p>
+
+                <p class="author">
+                    — {{ new_quote.author }}
+                </p>
+
+            {% else %}
+
+                <div class="quote-icon">❝</div>
+
+                <p class="welcome-text">
+                    Every feeling deserves the right words.
+                </p>
+
+                <p class="author">
+                    Your next favourite quote is waiting.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <section class="history-section">
+
+            <div class="history-heading">
+                <h2>♡ Your Quote Collection</h2>
+                <span>Last 10 quotes</span>
+            </div>
+
+            {% if history %}
+
+                <div class="history-list">
+
+                    {% for quote in history %}
+
+                        <div class="history-card">
+
+                            <span class="history-mood">
+                                {{ moods.get(quote.mood, {}).get('emoji', '♡') }}
+                                {{ quote.mood or 'General' }}
+                            </span>
+
+                            <p class="history-quote">
+                                "{{ quote.text }}"
+                            </p>
+
+                            <p class="history-author">
+                                — {{ quote.author }}
+                            </p>
+
+                            <p class="date">
+                                {{ quote.fetched_at }}
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-history">
+                    <p>Your collection is waiting!</p>
+                    <p>Choose a mood and save your first quote.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Made with ♥ for every mood and every moment.</p>
+    </footer>
+
+</div>
+
+</body>
+</html>
